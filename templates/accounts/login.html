@@ -1,0 +1,39 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — GLOSSLAB CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body class="auth">
+  <main class="auth__box">
+    <a class="logo logo--lg" href="{% url 'site_public:index' %}">GLOSS<span>LAB</span></a>
+    <h1 class="auth__title">Вход в CRM</h1>
+    <p class="muted">Для сотрудников студии</p>
+
+    <form method="post" class="auth__form" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="form-error">Неверный логин или пароль.</div>
+      {% endif %}
+      <label class="field">
+        <span class="field__label">Логин</span>
+        {{ form.username }}
+      </label>
+      <label class="field">
+        <span class="field__label">Пароль</span>
+        {{ form.password }}
+      </label>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn--accent btn--block">Войти</button>
+    </form>
+
+    <a class="auth__back" href="{% url 'site_public:index' %}">← На сайт студии</a>
+  </main>
+</body>
+</html>

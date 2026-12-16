@@ -1,0 +1,41 @@
+.auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(600px 400px at 50% -10%, rgba(129, 216, 208, .14), transparent 70%),
+    var(--bg);
+}
+.auth__box {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 40px 32px 28px;
+  text-align: center;
+}
+.auth__title { font-size: 26px; margin-top: 28px; }
+.auth__box .muted { margin: 6px 0 24px; }
+.auth__form { display: grid; gap: 14px; text-align: left; }
+.auth__form .btn { margin-top: 8px; }
+.field { display: grid; gap: 6px; }
+.field__label { font-size: 13px; color: var(--muted); }
+.form-error {
+  padding: 12px 16px;
+  border-radius: var(--r-sm);
+  background: rgba(229, 72, 77, .12);
+  border: 1px solid rgba(229, 72, 77, .4);
+  color: #FF8A8D;
+  font-size: 14px;
+}
+.auth__back { display: inline-block; margin-top: 22px; color: var(--muted); font-size: 14px; }
+.auth__back:hover { color: var(--accent); }
+.code {
+  font-family: var(--font-head);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}

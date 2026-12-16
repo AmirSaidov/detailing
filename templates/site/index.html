@@ -1,0 +1,18 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GLOSSLAB — детейлинг-студия</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body class="auth">
+  <main class="auth__box">
+    <a class="logo logo--lg" href="/">GLOSS<span>LAB</span></a>
+    <p class="muted">Детейлинг-студия: полировка, керамика, плёнка, химчистка.</p>
+    <a class="btn btn--ghost btn--block" href="{% url 'accounts:login' %}">Вход для сотрудников</a>
+  </main>
+</body>
+</html>

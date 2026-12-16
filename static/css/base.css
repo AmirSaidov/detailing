@@ -1,0 +1,99 @@
+:root {
+  --bg: #0A0A0B;
+  --card: #121316;
+  --card-2: #17181C;
+  --line: #222428;
+  --text: #E9EAEC;
+  --muted: #A5A9B0;
+  --accent: #81D8D0;
+  --on-accent: #0A0A0B;
+
+  --st-new: #81D8D0;
+  --st-confirmed: #5B8DEF;
+  --st-in_progress: #F5A623;
+  --st-ready: #3DDC84;
+  --st-done: #6E737B;
+  --st-cancelled: #E5484D;
+
+  --r-sm: 14px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --pill: 999px;
+
+  --font-head: "Oswald", "Arial Narrow", sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, .h1, .h2 {
+  font-family: var(--font-head);
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  font-weight: 600;
+  margin: 0;
+}
+.h1 { font-size: 28px; }
+.muted { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.logo {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: .08em;
+}
+.logo span { color: var(--accent); }
+.logo--lg { font-size: 30px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: var(--pill);
+  border: 1px solid transparent;
+  font: 600 15px var(--font-body);
+  cursor: pointer;
+  transition: transform .15s, background-color .15s, border-color .15s;
+}
+.btn:active { transform: scale(.98); }
+.btn--accent { background: var(--accent); color: var(--on-accent); }
+.btn--accent:hover { background: #9BE3DC; }
+.btn--ghost { background: transparent; color: var(--text); border-color: var(--line); }
+.btn--ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn--block { width: 100%; }
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font: 15px var(--font-body);
+  transition: border-color .15s;
+}
+.input:focus { outline: none; border-color: var(--accent); }
+.input::placeholder { color: #5f636a; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

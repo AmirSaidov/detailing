@@ -1,0 +1,70 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title|default:"CRM" }}{% endblock %} — GLOSSLAB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/crm.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="crm">
+  <aside class="sidebar" id="sidebar">
+    <a class="logo" href="{% url 'crm:home' %}">GLOSS<span>LAB</span></a>
+    <nav class="nav">
+      {% for item in crm_menu %}
+        <a class="nav__link{% if item.url_name == crm_current %} is-active{% endif %}" href="{% url item.url_name %}">
+          {% include "crm/partials/icon.html" with name=item.icon %}
+          <span>{{ item.title }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar__foot">{{ user.get_role_display }}</div>
+  </aside>
+  <div class="sidebar-backdrop" data-close-menu></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="burger" type="button" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false" data-burger>
+        <span></span><span></span><span></span>
+      </button>
+      {% if user.is_admin %}
+        <form class="search" action="{% url 'crm:clients' %}" method="get" role="search">
+          {% include "crm/partials/icon.html" with name="search" %}
+          <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Поиск клиента: имя, телефон, госномер" aria-label="Поиск по клиентам">
+        </form>
+      {% else %}
+        <div class="search-spacer"></div>
+      {% endif %}
+      <div class="user">
+        <div class="user__meta">
+          <div class="user__name">{{ user.get_full_name|default:user.username }}</div>
+          <div class="user__role">{{ user.get_role_display }}</div>
+        </div>
+        <div class="avatar" style="--avatar: {{ user.color }}">{{ user.initials }}</div>
+        <form action="{% url 'accounts:logout' %}" method="post">
+          {% csrf_token %}
+          <button class="icon-btn" type="submit" title="Выйти" aria-label="Выйти">
+            {% include "crm/partials/icon.html" with name="logout" %}
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main class="content">
+      {% if messages %}
+        <div class="messages">
+          {% for message in messages %}<div class="message message--{{ message.tags }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{% static 'js/crm.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
