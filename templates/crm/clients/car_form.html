@@ -1,0 +1,17 @@
+{% extends "crm/base_crm.html" %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <a class="muted back" href="{% url 'crm:client_detail' client.pk %}">← {{ client.name }}</a>
+      <h1 class="h1">Новый автомобиль</h1>
+    </div>
+  </div>
+
+  <form class="card form" method="post">
+    {% csrf_token %}
+    {% include "crm/partials/form_fields.html" %}
+    <div class="form__actions">
+      <button class="btn btn--accent" type="submit">Добавить</button>
+    </div>
+  </form>
+{% endblock %}

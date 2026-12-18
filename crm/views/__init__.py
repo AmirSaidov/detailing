@@ -1,5 +1,5 @@
-from .pages import (  # noqa: F401
-    ClientsView,
+from .clients import CarCreateView, ClientCreateView, ClientDetailView, ClientListView, ClientUpdateView
+from .pages import (
     DashboardView,
     HomeRedirectView,
     KanbanView,

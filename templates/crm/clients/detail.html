@@ -1,0 +1,78 @@
+{% extends "crm/base_crm.html" %}
+{% load humanize %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <a class="muted back" href="{% url 'crm:clients' %}">← Все клиенты</a>
+      <h1 class="h1">{{ client.name }}</h1>
+    </div>
+    <a class="btn btn--ghost" href="{% url 'crm:client_update' client.pk %}">Редактировать</a>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><div class="muted">Сумма покупок</div><div class="stat__value">{{ spent|intcomma }} сом</div></div>
+    <div class="card stat"><div class="muted">Средний чек</div><div class="stat__value">{{ avg_check|intcomma }} сом</div></div>
+    <div class="card stat"><div class="muted">Заказов</div><div class="stat__value">{{ orders_count }}</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 class="h2">Контакты</h2>
+      <dl class="info">
+        <dt>Телефон</dt><dd>{{ client.phone }}</dd>
+        <dt>Email</dt><dd>{{ client.email|default:"—" }}</dd>
+        <dt>Источник</dt><dd>{{ client.get_source_display }}</dd>
+        <dt>Клиент с</dt><dd>{{ client.created_at|date:"d.m.Y" }}</dd>
+      </dl>
+      <h2 class="h2">Заметка</h2>
+      <p class="note">{{ client.note|default:"Нет заметки"|linebreaksbr }}</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="h2">Автомобили</h2>
+        <a class="btn btn--ghost btn--sm" href="{% url 'crm:car_create' client.pk %}">+ Добавить</a>
+      </div>
+      {% for car in cars %}
+        <div class="car">
+          <div><b>{{ car.brand }} {{ car.model }}</b>{% if car.year %} <span class="muted">{{ car.year }}</span>{% endif %}</div>
+          <div class="muted">{{ car.plate|default:"без номера" }}{% if car.color %} · {{ car.color }}{% endif %}</div>
+        </div>
+      {% empty %}
+        <p class="muted">Автомобилей нет</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card table-wrap">
+    <h2 class="h2">История заказов</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Дата</th>
+          <th>Автомобиль</th>
+          <th>Услуги</th>
+          <th>Мастер</th>
+          <th>Статус</th>
+          <th class="num">Сумма</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td>{{ order.pk }}</td>
+            <td class="nowrap">{{ order.start|date:"d.m.Y H:i" }}</td>
+            <td>{{ order.car|default:"—" }}</td>
+            <td>{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td>{{ order.master.get_full_name|default:order.master.username|default:"—" }}</td>
+            <td><span class="status" style="--status: {{ order.status_color }}">{{ order.get_status_display }}</span></td>
+            <td class="num nowrap">{{ order.total_sum|default:0|intcomma }} сом</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="empty muted">Заказов пока нет</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

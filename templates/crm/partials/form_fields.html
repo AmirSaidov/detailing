@@ -1,0 +1,8 @@
+{% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+{% for field in form %}
+  <label class="field">
+    <span class="field__label">{{ field.label|capfirst }}</span>
+    {{ field }}
+    {% for error in field.errors %}<span class="field__error">{{ error }}</span>{% endfor %}
+  </label>
+{% endfor %}

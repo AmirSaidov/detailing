@@ -45,10 +45,6 @@ class ScheduleView(StaffRequiredMixin, SectionView):
     title = "Расписание"
 
 
-class ClientsView(AdminRequiredMixin, SectionView):
-    title = "Клиенты"
-
-
 class ServicesView(AdminRequiredMixin, SectionView):
     title = "Услуги"
 
