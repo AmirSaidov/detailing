@@ -1,18 +1,192 @@
-{% load static %}<!DOCTYPE html>
+{% load static humanize %}<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GLOSSLAB — детейлинг-студия</title>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Детейлинг-студия GLOSSLAB: полировка, керамика, бронеплёнка, химчистка. Онлайн-запись.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
-<body class="auth">
-  <main class="auth__box">
-    <a class="logo logo--lg" href="/">GLOSS<span>LAB</span></a>
-    <p class="muted">Детейлинг-студия: полировка, керамика, плёнка, химчистка.</p>
-    <a class="btn btn--ghost btn--block" href="{% url 'accounts:login' %}">Вход для сотрудников</a>
+<body class="site">
+  <div class="preloader" data-preloader>
+    <div class="preloader__logo">GLOSS<span>LAB</span></div>
+    <div class="preloader__bar"><span></span></div>
+  </div>
+  <div class="cursor" data-cursor></div>
+
+  <header class="header" data-header>
+    <div class="wrap header__in">
+      <a class="logo" href="#top">GLOSS<span>LAB</span></a>
+      <nav class="header__nav">
+        <a href="#services">Услуги</a>
+        <a href="#booking">Запись</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <a class="btn btn--accent btn--sm magnetic" href="#booking">Записаться</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero__glow"></div>
+      <div class="wrap">
+        <p class="eyebrow hero__eyebrow">Детейлинг-студия · Бишкек</p>
+        <h1 class="hero__title">
+          <span class="mask"><span class="hero__line">Вернём</span></span>
+          <span class="mask"><span class="hero__line shine">Заводской блеск</span></span>
+        </h1>
+        <p class="hero__text">Полировка, керамика, бронеплёнка и химчистка. Работаем аккуратно, по времени и с гарантией результата.</p>
+        <div class="hero__actions">
+          <a class="btn btn--accent btn--lg magnetic" href="#booking">Записаться онлайн</a>
+          <a class="btn btn--ghost btn--lg magnetic" href="#services">Услуги и цены</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track" data-marquee>
+        {% for i in "12" %}
+          <span>Полировка</span><i>✦</i><span>Керамика</span><i>✦</i><span>Бронеплёнка</span><i>✦</i><span>Химчистка</span><i>✦</i><span>Антидождь</span><i>✦</i><span>Озонирование</span><i>✦</i>
+        {% endfor %}
+      </div>
+    </div>
+
+    <section class="section" id="services">
+      <div class="wrap">
+        <p class="eyebrow">Что мы делаем</p>
+        <h2 class="section__title" data-split>Услуги и цены</h2>
+        <div class="services">
+          {% for s in services %}
+            <article class="service-card" data-stagger>
+              <div class="service-card__num">{{ forloop.counter|stringformat:"02d" }}</div>
+              <h3 class="service-card__title">{{ s.title }}</h3>
+              <p class="muted">{{ s.description }}</p>
+              <div class="service-card__foot">
+                <b>от {{ s.price|intcomma }} сом</b>
+                <span class="muted">{{ s.duration_label }}</span>
+              </div>
+              <a class="service-card__link" href="#booking" data-pick-service="{{ s.pk }}">Записаться →</a>
+            </article>
+          {% empty %}
+            <p class="muted">Список услуг скоро появится.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="booking">
+      <div class="wrap booking">
+        <div class="booking__intro">
+          <p class="eyebrow">Онлайн-запись</p>
+          <h2 class="section__title" data-split>Запишитесь за минуту</h2>
+          <p class="muted">Выберите услугу, день и свободное время. Администратор перезвонит для подтверждения.</p>
+          {% if studio.phone %}<p>Или позвоните: <a class="accent-link" href="tel:{{ studio.phone|cut:' ' }}">{{ studio.phone }}</a></p>{% endif %}
+        </div>
+
+        {% if booked %}
+          <div class="booking__card booked" data-booked>
+            <div class="booked__icon">✓</div>
+            <h3 class="booked__title">Вы записаны!</h3>
+            <p class="booked__when">на {{ booked.start|date:"j E" }} в {{ booked.start|time:"H:i" }}</p>
+            <p class="muted">{% for item in booked.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+            <p class="muted">{{ booked.client.name }}, мы перезвоним на {{ booked.client.phone }} для подтверждения.</p>
+            <a class="btn btn--ghost" href="{% url 'site_public:index' %}#booking">Записаться ещё</a>
+          </div>
+        {% else %}
+          <form class="booking__card" method="post" action="{% url 'site_public:index' %}#booking" data-booking data-slots-url="{% url 'site_public:slots' %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+            <div class="step">
+              <div class="step__title"><span>1</span> Услуга</div>
+              <select class="input" name="service" data-service>
+                {% for s in services %}
+                  <option value="{{ s.pk }}" data-duration="{{ s.duration_minutes }}"{% if s.pk|stringformat:"s" == selected_service %} selected{% endif %}>{{ s.title }} — {{ s.price|intcomma }} сом</option>
+                {% endfor %}
+              </select>
+              {% for e in form.service.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+            </div>
+
+            <div class="step">
+              <div class="step__title"><span>2</span> Дата</div>
+              <div class="days">
+                {% for d in days %}
+                  <label class="day">
+                    <input type="radio" name="date" value="{{ d.value }}"{% if d.value == selected_date or not selected_date and forloop.first %} checked{% endif %}>
+                    <span><b>{{ d.label }}</b>{{ d.num }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              {% for e in form.date.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+            </div>
+
+            <div class="step">
+              <div class="step__title"><span>3</span> Время</div>
+              <input type="hidden" name="time" value="{{ selected_time }}" data-time>
+              <div class="slots" data-slots><span class="muted">Загружаем свободное время…</span></div>
+              {% for e in form.time.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+            </div>
+
+            <div class="step">
+              <div class="step__title"><span>4</span> Контакты</div>
+              <div class="step__grid">
+                <label class="field">
+                  <span class="field__label">Имя</span>
+                  <input class="input" name="name" value="{{ form.name.value|default:'' }}" required maxlength="100" autocomplete="name">
+                  {% for e in form.name.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+                </label>
+                <label class="field">
+                  <span class="field__label">Телефон</span>
+                  <input class="input" name="phone" type="tel" value="{{ form.phone.value|default:'' }}" required maxlength="20" placeholder="+996 555 123 456" autocomplete="tel">
+                  {% for e in form.phone.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+                </label>
+              </div>
+              <label class="field">
+                <span class="field__label">Автомобиль (необязательно)</span>
+                <input class="input" name="car" value="{{ form.car.value|default:'' }}" maxlength="100" placeholder="Toyota Camry">
+              </label>
+            </div>
+
+            <button class="btn btn--accent btn--lg btn--block magnetic" type="submit" data-submit>Записаться</button>
+          </form>
+        {% endif %}
+      </div>
+    </section>
   </main>
+
+  <footer class="footer" id="contacts">
+    <div class="wrap footer__in">
+      <div>
+        <a class="logo logo--lg" href="#top">GLOSS<span>LAB</span></a>
+        <p class="muted">Детейлинг-студия полного цикла.</p>
+      </div>
+      <div>
+        <div class="footer__label">Адрес</div>
+        <div>{{ studio.address|default:"Бишкек" }}</div>
+      </div>
+      <div>
+        <div class="footer__label">Телефон</div>
+        <div>{% if studio.phone %}<a href="tel:{{ studio.phone|cut:' ' }}">{{ studio.phone }}</a>{% else %}—{% endif %}</div>
+      </div>
+      <div>
+        <div class="footer__label">Часы работы</div>
+        <div>Ежедневно {{ studio.open_time|time:"H:i" }}–{{ studio.close_time|time:"H:i" }}</div>
+      </div>
+    </div>
+    <div class="wrap footer__bottom">
+      <span class="muted">© {% now "Y" %} GLOSSLAB</span>
+      <a class="accent-link" href="{% url 'accounts:login' %}">Вход для сотрудников</a>
+    </div>
+  </footer>
+
+  <canvas class="confetti" data-confetti></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="{% static 'js/site.js' %}"></script>
 </body>
 </html>

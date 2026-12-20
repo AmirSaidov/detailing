@@ -6,7 +6,10 @@
       <a class="muted back" href="{% url 'crm:clients' %}">← Все клиенты</a>
       <h1 class="h1">{{ client.name }}</h1>
     </div>
-    <a class="btn btn--ghost" href="{% url 'crm:client_update' client.pk %}">Редактировать</a>
+    <div class="sched-nav">
+      <a class="btn btn--ghost" href="{% url 'crm:client_update' client.pk %}">Редактировать</a>
+      <a class="btn btn--accent" href="{% url 'crm:order_create' %}?client={{ client.pk }}">+ Заказ</a>
+    </div>
   </div>
 
   <div class="stats">
@@ -61,7 +64,7 @@
       <tbody>
         {% for order in orders %}
           <tr>
-            <td>{{ order.pk }}</td>
+            <td><a class="link" href="{% url 'crm:order_detail' order.pk %}">{{ order.pk }}</a></td>
             <td class="nowrap">{{ order.start|date:"d.m.Y H:i" }}</td>
             <td>{{ order.car|default:"—" }}</td>
             <td>{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>

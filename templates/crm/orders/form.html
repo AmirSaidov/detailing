@@ -1,0 +1,91 @@
+{% extends "crm/base_crm.html" %}
+{% load humanize static %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <a class="muted back" href="{% url 'crm:orders' %}">← Все заказы</a>
+      <h1 class="h1">Новый заказ</h1>
+    </div>
+  </div>
+
+  <form class="order-form" method="post" data-order-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+    <div class="grid-2">
+      <div class="card form">
+        <h2 class="h2">Клиент</h2>
+        <label class="field">
+          <span class="field__label">Клиент</span>
+          {{ form.client }}
+          {% for e in form.client.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+        </label>
+        <div class="form-row" data-new-client>
+          <label class="field">
+            <span class="field__label">Имя нового клиента</span>
+            {{ form.new_client_name }}
+          </label>
+          <label class="field">
+            <span class="field__label">Телефон</span>
+            {{ form.new_client_phone }}
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field__label">Автомобиль</span>
+          <select class="input" name="car" id="id_car" data-car-select>
+            <option value="">— новый / без авто —</option>
+            {% for car in cars %}
+              <option value="{{ car.pk }}" data-client="{{ car.client_id }}"{% if car.pk|stringformat:"s" == selected_car %} selected{% endif %}>{{ car }}</option>
+            {% endfor %}
+          </select>
+          {% for e in form.car.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+        </label>
+        <div class="form-row form-row--3" data-new-car>
+          <label class="field"><span class="field__label">Марка</span>{{ form.new_car_brand }}</label>
+          <label class="field"><span class="field__label">Модель</span>{{ form.new_car_model }}{% for e in form.new_car_model.errors %}<span class="field__error">{{ e }}</span>{% endfor %}</label>
+          <label class="field"><span class="field__label">Госномер</span>{{ form.new_car_plate }}</label>
+        </div>
+      </div>
+
+      <div class="card form">
+        <h2 class="h2">Время и мастер</h2>
+        <label class="field">
+          <span class="field__label">Дата и время начала</span>
+          {{ form.start }}
+          {% for e in form.start.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+        </label>
+        <label class="field">
+          <span class="field__label">Мастер</span>
+          {{ form.master }}
+        </label>
+        <label class="field">
+          <span class="field__label">Комментарий</span>
+          {{ form.comment }}
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="h2">Услуги</h2>
+      {% for e in form.services.errors %}<div class="field__error">{{ e }}</div>{% endfor %}
+      <div class="service-pick">
+        {% for s in services %}
+          <label class="service-opt">
+            <input type="checkbox" name="services" value="{{ s.pk }}" data-price="{{ s.price }}" data-duration="{{ s.duration_minutes }}"{% if s.pk|stringformat:"s" in selected_services %} checked{% endif %}>
+            <span class="service-opt__title">{{ s.title }}</span>
+            <span class="muted">{{ s.price|intcomma }} сом · {{ s.duration_minutes }} мин</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card order-summary">
+      <div><div class="muted">Сумма</div><div class="stat__value"><span data-total>0</span> сом</div></div>
+      <div><div class="muted">Длительность</div><div class="stat__value" data-duration>—</div></div>
+      <div><div class="muted">Окончание</div><div class="stat__value" data-end>—</div></div>
+      <button class="btn btn--accent" type="submit">Создать заказ</button>
+    </div>
+  </form>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/order_form.js' %}"></script>{% endblock %}

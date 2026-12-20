@@ -1,8 +1,16 @@
 {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
 {% for field in form %}
-  <label class="field">
-    <span class="field__label">{{ field.label|capfirst }}</span>
-    {{ field }}
-    {% for error in field.errors %}<span class="field__error">{{ error }}</span>{% endfor %}
-  </label>
+  {% if field.widget_type == "checkbox" %}
+    <label class="field field--check">
+      {{ field }}
+      <span>{{ field.label|capfirst }}</span>
+    </label>
+  {% else %}
+    <label class="field">
+      <span class="field__label">{{ field.label|capfirst }}</span>
+      {{ field }}
+      {% if field.help_text %}<span class="muted small">{{ field.help_text }}</span>{% endif %}
+      {% for error in field.errors %}<span class="field__error">{{ error }}</span>{% endfor %}
+    </label>
+  {% endif %}
 {% endfor %}

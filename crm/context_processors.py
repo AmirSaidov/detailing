@@ -7,6 +7,12 @@ SECTIONS = {
     "crm:client_detail": "crm:clients",
     "crm:client_update": "crm:clients",
     "crm:car_create": "crm:clients",
+    "crm:order_create": "crm:orders",
+    "crm:order_detail": "crm:orders",
+    "crm:service_create": "crm:services",
+    "crm:service_update": "crm:services",
+    "crm:staff_create": "crm:staff",
+    "crm:staff_update": "crm:staff",
 }
 
 

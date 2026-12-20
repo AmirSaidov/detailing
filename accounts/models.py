@@ -15,6 +15,11 @@ class User(AbstractUser):
         verbose_name = "сотрудник"
         verbose_name_plural = "сотрудники"
 
+    def save(self, *args, **kwargs):
+        if self.is_superuser:
+            self.role = self.Role.ADMIN
+        super().save(*args, **kwargs)
+
     @property
     def is_admin(self) -> bool:
         return self.is_superuser or self.role == self.Role.ADMIN

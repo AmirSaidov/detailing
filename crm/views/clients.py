@@ -80,7 +80,7 @@ class ClientDetailView(AdminRequiredMixin, DetailView):
         ctx = super().get_context_data(**kwargs)
         client = self.object
         orders = (
-            client.orders.select_related("car", "master", "box")
+            client.orders.select_related("car", "master")
             .prefetch_related("items__service")
             .annotate(total_sum=Sum("items__price"))
             .order_by("-start")

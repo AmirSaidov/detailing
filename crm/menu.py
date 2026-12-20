@@ -17,11 +17,11 @@ MENU = [
     MenuItem("crm:dashboard", "Дашборд", "dashboard", (ADMIN,)),
     MenuItem("crm:orders", "Заказы", "orders", (ADMIN, MASTER), master_title="Мои заказы"),
     MenuItem("crm:kanban", "Канбан", "kanban", (ADMIN,)),
-    MenuItem("crm:schedule", "Расписание", "schedule", (ADMIN, MASTER)),
     MenuItem("crm:clients", "Клиенты", "clients", (ADMIN,)),
     MenuItem("crm:services", "Услуги", "services", (ADMIN,)),
     MenuItem("crm:staff", "Сотрудники", "staff", (ADMIN,)),
     MenuItem("crm:payments", "Оплаты", "payments", (ADMIN,)),
+    MenuItem("crm:settings", "Настройки", "settings", (ADMIN,)),
 ]
 
 

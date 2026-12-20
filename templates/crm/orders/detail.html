@@ -1,0 +1,115 @@
+{% extends "crm/base_crm.html" %}
+{% load humanize %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <a class="muted back" href="{% url 'crm:orders' %}">← Все заказы</a>
+      <h1 class="h1">Заказ №{{ order.pk }} <span class="status status--lg" style="--status: {{ order.status_color }}">{{ order.get_status_display }}</span></h1>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><div class="muted">Сумма</div><div class="stat__value">{{ order.total|intcomma }} сом</div></div>
+    <div class="card stat"><div class="muted">Оплачено</div><div class="stat__value">{{ order.paid|intcomma }} сом</div></div>
+    <div class="card stat"><div class="muted">Осталось</div><div class="stat__value{% if order.balance %} is-due{% endif %}">{{ order.balance|intcomma }} сом</div></div>
+  </div>
+
+  <div class="card status-bar">
+    <span class="muted">Сменить статус:</span>
+    {% for s in statuses %}
+      <form method="post" action="{% url 'crm:order_status' order.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="{{ s.value }}">
+        <button class="btn btn--sm btn--status" style="--status: {{ s.color }}" type="submit">{{ s.label }}</button>
+      </form>
+    {% endfor %}
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 class="h2">Детали</h2>
+      <dl class="info">
+        <dt>Клиент</dt>
+        <dd>{% if user.is_admin %}<a class="link" href="{% url 'crm:client_detail' order.client_id %}">{{ order.client.name }}</a>{% else %}{{ order.client.name }}{% endif %}<div class="muted">{{ order.client.phone }}</div></dd>
+        <dt>Автомобиль</dt><dd>{{ order.car|default:"—" }}</dd>
+        <dt>Время</dt><dd>{{ order.start|date:"d.m.Y" }}, {{ order.start|time:"H:i" }}–{{ order.end|time:"H:i" }}</dd>
+        <dt>Мастер</dt><dd>{% if order.master %}{{ order.master.get_full_name|default:order.master.username }}{% else %}—{% endif %}</dd>
+        <dt>Источник</dt><dd>{{ order.get_source_display }}</dd>
+        <dt>Создан</dt><dd>{{ order.created_at|date:"d.m.Y H:i" }}</dd>
+      </dl>
+      <h2 class="h2">Комментарий</h2>
+      <form class="form" method="post" action="{% url 'crm:order_comment' order.pk %}">
+        {% csrf_token %}
+        {{ comment_form.comment }}
+        <div><button class="btn btn--ghost btn--sm" type="submit">Сохранить комментарий</button></div>
+      </form>
+    </div>
+
+    <div class="card table-wrap">
+      <h2 class="h2">Состав заказа</h2>
+      <table class="table">
+        <thead><tr><th>Услуга</th><th class="num">Длительность</th><th class="num">Цена</th></tr></thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.service.title }}</td>
+              <td class="num nowrap">{{ item.service.duration_minutes }} мин</td>
+              <td class="num nowrap">{{ item.price|intcomma }} сом</td>
+            </tr>
+          {% endfor %}
+          <tr class="total-row"><td colspan="2">Итого</td><td class="num nowrap">{{ order.total|intcomma }} сом</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card table-wrap">
+      <h2 class="h2">Оплаты</h2>
+      <table class="table">
+        <thead><tr><th>Дата</th><th>Способ</th><th class="num">Сумма</th></tr></thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td class="nowrap">{{ p.created_at|date:"d.m.Y H:i" }}</td>
+              <td>{{ p.get_method_display }}</td>
+              <td class="num nowrap">{{ p.amount|intcomma }} сом</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="muted">Оплат нет</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if user.is_admin and order.balance %}
+        <form class="pay-form" method="post" action="{% url 'crm:order_payment' order.pk %}">
+          {% csrf_token %}
+          {% if payment_form.non_field_errors %}<div class="form-error">{{ payment_form.non_field_errors|join:" " }}</div>{% endif %}
+          <label class="field">
+            <span class="field__label">Сумма</span>
+            {{ payment_form.amount }}
+            {% for e in payment_form.amount.errors %}<span class="field__error">{{ e }}</span>{% endfor %}
+          </label>
+          <label class="field">
+            <span class="field__label">Способ</span>
+            {{ payment_form.method }}
+          </label>
+          <button class="btn btn--accent" type="submit">Добавить оплату</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2 class="h2">История статусов</h2>
+      <ul class="timeline">
+        <li><span class="muted">{{ order.created_at|date:"d.m.Y H:i" }}</span> Заказ создан</li>
+        {% for log in logs %}
+          <li>
+            <span class="muted">{{ log.created_at|date:"d.m.Y H:i" }}</span>
+            {{ log.get_old_status_display }} → <b>{{ log.get_new_status_display }}</b>
+            {% if log.user %}<span class="muted">· {{ log.user.get_full_name|default:log.user.username }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endblock %}

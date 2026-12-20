@@ -1,0 +1,47 @@
+{% extends "crm/base_crm.html" %}
+{% load humanize %}
+{% block content %}
+  <div class="page-head">
+    <h1 class="h1">Услуги</h1>
+    <a class="btn btn--accent" href="{% url 'crm:service_create' %}">+ Новая услуга</a>
+  </div>
+
+  <div class="card table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Порядок</th><th>Название</th><th class="num">Цена</th><th class="num">Длительность</th><th class="num">Заказов</th><th>Статус</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for s in services %}
+          <tr class="{% if not s.is_active %}is-off{% endif %}">
+            <td class="nowrap">
+              <form class="inline" method="post" action="{% url 'crm:service_move' s.pk %}">
+                {% csrf_token %}
+                <button class="icon-btn icon-btn--sm" name="dir" value="up" type="submit" title="Выше"{% if forloop.first %} disabled{% endif %}>↑</button>
+                <button class="icon-btn icon-btn--sm" name="dir" value="down" type="submit" title="Ниже"{% if forloop.last %} disabled{% endif %}>↓</button>
+              </form>
+            </td>
+            <td>
+              <a class="link" href="{% url 'crm:service_update' s.pk %}">{{ s.title }}</a>
+              <div class="muted">{{ s.description }}</div>
+            </td>
+            <td class="num nowrap">{{ s.price|intcomma }} сом</td>
+            <td class="num nowrap">{{ s.duration_minutes }} мин</td>
+            <td class="num">{{ s.used }}</td>
+            <td>
+              <form class="inline" method="post" action="{% url 'crm:service_toggle' s.pk %}">
+                {% csrf_token %}
+                <button class="switch{% if s.is_active %} is-on{% endif %}" type="submit" title="{% if s.is_active %}Выключить{% else %}Включить{% endif %}">
+                  <span></span>{% if s.is_active %}Активна{% else %}Выключена{% endif %}
+                </button>
+              </form>
+            </td>
+            <td class="num"><a class="btn btn--ghost btn--sm" href="{% url 'crm:service_update' s.pk %}">Изменить</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="empty muted">Услуг пока нет</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

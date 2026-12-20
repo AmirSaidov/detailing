@@ -1,0 +1,48 @@
+{% extends "crm/base_crm.html" %}
+{% load humanize %}
+{% block content %}
+  <div class="page-head">
+    <h1 class="h1">Оплаты</h1>
+    <a class="btn btn--ghost" href="?{% if query_string %}{{ query_string }}&{% endif %}export=csv">Скачать CSV</a>
+  </div>
+
+  <form class="filters" method="get">
+    <label class="filters__label">с <input class="input input--date" type="date" name="from" value="{{ date_from|date:'Y-m-d' }}"></label>
+    <label class="filters__label">по <input class="input input--date" type="date" name="to" value="{{ date_to|date:'Y-m-d' }}"></label>
+    <select class="input" name="method">
+      <option value="">Все способы</option>
+      {% for value, label in methods %}<option value="{{ value }}"{% if value == method %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn--accent" type="submit">Показать</button>
+  </form>
+
+  <div class="stats">
+    <div class="card stat reveal"><div class="muted">Итого за период</div><div class="stat__value"><span data-count="{{ total }}">{{ total|intcomma }}</span> сом</div></div>
+    <div class="card stat reveal"><div class="muted">Платежей</div><div class="stat__value"><span data-count="{{ count }}">{{ count }}</span></div></div>
+    <div class="card stat reveal">
+      <div class="muted">По способам</div>
+      {% for m in by_method %}<div class="split"><span>{{ m.label }}</span><b>{{ m.sum|intcomma }} сом</b></div>{% empty %}<div class="muted">—</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>Дата</th><th>Заказ</th><th>Клиент</th><th>Способ</th><th class="num">Сумма</th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+          <tr>
+            <td class="nowrap">{{ p.created_at|date:"d.m.Y H:i" }}</td>
+            <td><a class="link" href="{% url 'crm:order_detail' p.order_id %}">№{{ p.order_id }}</a></td>
+            <td>{{ p.order.client.name }}<div class="muted nowrap">{{ p.order.client.phone }}</div></td>
+            <td>{{ p.get_method_display }}</td>
+            <td class="num nowrap">{{ p.amount|intcomma }} сом</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="empty muted">За этот период оплат нет</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "crm/partials/pagination.html" %}
+{% endblock %}

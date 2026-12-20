@@ -1,0 +1,77 @@
+{% extends "crm/base_crm.html" %}
+{% load humanize static %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1 class="h1">Дашборд</h1>
+      <div class="muted">{{ today|date:"l, j E Y" }}</div>
+    </div>
+    <a class="btn btn--accent" href="{% url 'crm:order_create' %}">+ Новый заказ</a>
+  </div>
+
+  <div class="kpis">
+    {% for k in kpis %}
+      <div class="card kpi reveal">
+        <div class="muted">{{ k.title }}</div>
+        <div class="kpi__value"><span data-count="{{ k.value }}">{{ k.value|intcomma }}</span>{{ k.suffix }}</div>
+        {% if k.change is not None %}
+          <div class="kpi__change {% if k.change > 0 %}is-up{% elif k.change < 0 %}is-down{% endif %}">
+            {% if k.change > 0 %}▲{% elif k.change < 0 %}▼{% else %}■{% endif %} {{ k.change }}% <span class="muted">{{ k.hint }}</span>
+          </div>
+        {% else %}
+          <div class="kpi__change"><span class="muted">нет данных за прошлый период</span></div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card chart-card reveal">
+    <h2 class="h2">Выручка за 30 дней</h2>
+    <div class="chart chart--wide"><canvas id="chart-revenue"></canvas></div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card chart-card reveal">
+      <h2 class="h2">Популярные услуги</h2>
+      <div class="chart"><canvas id="chart-services"></canvas></div>
+    </div>
+    <div class="card chart-card reveal">
+      <h2 class="h2">Источники клиентов</h2>
+      <div class="chart"><canvas id="chart-sources"></canvas></div>
+    </div>
+    <div class="card chart-card reveal">
+      <h2 class="h2">Загрузка мастеров, ч / месяц</h2>
+      <div class="chart"><canvas id="chart-masters"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card table-wrap reveal">
+    <div class="card-head">
+      <h2 class="h2">Ближайшие заказы на сегодня</h2>
+      <a class="link muted" href="{% url 'crm:kanban' %}">Канбан →</a>
+    </div>
+    <table class="table">
+      <thead><tr><th>Время</th><th>Клиент</th><th>Автомобиль</th><th>Услуги</th><th>Мастер</th><th>Статус</th></tr></thead>
+      <tbody>
+        {% for order in upcoming %}
+          <tr>
+            <td class="nowrap"><a class="link" href="{% url 'crm:order_detail' order.pk %}">{{ order.start|time:"H:i" }}–{{ order.end|time:"H:i" }}</a></td>
+            <td>{{ order.client.name }}<div class="muted nowrap">{{ order.client.phone }}</div></td>
+            <td>{{ order.car|default:"—" }}</td>
+            <td>{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td>{% if order.master %}<span class="dot" style="--dot: {{ order.master.color }}"></span>{{ order.master.get_full_name|default:order.master.username }}{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td><span class="status" style="--status: {{ order.status_color }}">{{ order.get_status_display }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty muted">На сегодня заказов нет</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {{ charts|json_script:"chart-data" }}
+{% endblock %}
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

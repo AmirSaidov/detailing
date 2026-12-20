@@ -55,13 +55,12 @@
     </header>
 
     <main class="content">
-      {% if messages %}
-        <div class="messages">
-          {% for message in messages %}<div class="message message--{{ message.tags }}">{{ message }}</div>{% endfor %}
-        </div>
-      {% endif %}
       {% block content %}{% endblock %}
     </main>
+  </div>
+
+  <div class="toasts" data-toasts aria-live="polite">
+    {% for message in messages %}<div class="toast toast--{{ message.tags }}">{{ message }}</div>{% endfor %}
   </div>
 
   <script src="{% static 'js/crm.js' %}"></script>

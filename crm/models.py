@@ -1,11 +1,8 @@
 import datetime
 
 from django.conf import settings
-from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
-from django.db import models, transaction
+from django.db import models
 from django.db.models import Sum
-from django.utils import timezone
 
 
 class Client(models.Model):
@@ -64,25 +61,17 @@ class Service(models.Model):
     def __str__(self):
         return self.title
 
-
-class Box(models.Model):
-    name = models.CharField("название", max_length=30)
-
-    class Meta:
-        verbose_name = "бокс"
-        verbose_name_plural = "боксы"
-        ordering = ["name"]
-
-    def __str__(self):
-        return self.name
+    @property
+    def duration_label(self):
+        hours, minutes = divmod(self.duration_minutes, 60)
+        if hours and minutes:
+            return f"{hours} ч {minutes} мин"
+        return f"{hours} ч" if hours else f"{minutes} мин"
 
 
 class OrderQuerySet(models.QuerySet):
     def active(self):
         return self.exclude(status=Order.Status.CANCELLED)
-
-    def overlapping(self, start, end):
-        return self.active().filter(start__lt=end, end__gt=start)
 
 
 class Order(models.Model):
@@ -118,7 +107,6 @@ class Order(models.Model):
         related_name="orders",
         verbose_name="мастер",
     )
-    box = models.ForeignKey(Box, null=True, blank=True, on_delete=models.SET_NULL, related_name="orders", verbose_name="бокс")
     start = models.DateTimeField("начало")
     end = models.DateTimeField("окончание")
     status = models.CharField("статус", max_length=15, choices=Status.choices, default=Status.NEW)
@@ -132,10 +120,6 @@ class Order(models.Model):
         verbose_name = "заказ"
         verbose_name_plural = "заказы"
         ordering = ["-start"]
-        indexes = [
-            models.Index(fields=["start", "end"]),
-            models.Index(fields=["status"]),
-        ]
 
     def __str__(self):
         return f"Заказ №{self.pk} — {self.client.name}" if self.pk else "Новый заказ"
@@ -155,58 +139,6 @@ class Order(models.Model):
     @property
     def balance(self):
         return max(self.total - self.paid, 0)
-
-    @property
-    def duration(self):
-        return self.end - self.start
-
-    def schedule_conflicts(self):
-        if self.status == self.Status.CANCELLED or not self.start or not self.end:
-            return {}
-        qs = Order.objects.overlapping(self.start, self.end)
-        if self.pk:
-            qs = qs.exclude(pk=self.pk)
-        conflicts = {}
-        if self.box_id:
-            clash = qs.filter(box_id=self.box_id).order_by("start").first()
-            if clash:
-                conflicts["box"] = clash
-        if self.master_id:
-            clash = qs.filter(master_id=self.master_id).order_by("start").first()
-            if clash:
-                conflicts["master"] = clash
-        return conflicts
-
-    def schedule_errors(self):
-        errors = {}
-        for field, clash in self.schedule_conflicts().items():
-            start = timezone.localtime(clash.start).strftime("%d.%m %H:%M")
-            end = timezone.localtime(clash.end).strftime("%H:%M")
-            who = "Бокс" if field == "box" else "Мастер"
-            errors[field] = f"{who} занят: заказ №{clash.pk} {start}–{end}."
-        return errors
-
-    def clean(self):
-        super().clean()
-        if self.start and self.end and self.end <= self.start:
-            raise ValidationError({"end": "Окончание должно быть позже начала."})
-        errors = self.schedule_errors()
-        if errors:
-            raise ValidationError(errors)
-
-    def save(self, *args, **kwargs):
-        with transaction.atomic():
-            self._lock_resources()
-            errors = self.schedule_errors()
-            if errors:
-                raise ValidationError(errors)
-            super().save(*args, **kwargs)
-
-    def _lock_resources(self):
-        if self.box_id:
-            list(Box.objects.select_for_update().filter(pk=self.box_id))
-        if self.master_id:
-            list(get_user_model().objects.select_for_update().filter(pk=self.master_id))
 
 
 class OrderItem(models.Model):

@@ -1,0 +1,40 @@
+{% extends "crm/base_crm.html" %}
+{% load static %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1 class="h1">Канбан</h1>
+      <div class="muted">Сегодня {{ today|date:"d.m" }} и завтра {{ tomorrow|date:"d.m" }} · перетащите карточку, чтобы сменить статус</div>
+    </div>
+    <a class="btn btn--accent" href="{% url 'crm:order_create' %}">+ Новый заказ</a>
+  </div>
+
+  <div class="kanban" data-kanban>
+    {% csrf_token %}
+    {% for col in columns %}
+      <section class="kanban__col" data-status="{{ col.value }}" style="--status: {{ col.color }}">
+        <header class="kanban__head">
+          <span class="kanban__title">{{ col.label }}</span>
+          <span class="kanban__count" data-count>{{ col.orders|length }}</span>
+        </header>
+        <div class="kanban__list" data-list>
+          {% for order in col.orders %}
+            <a class="kcard" href="{% url 'crm:order_detail' order.pk %}" draggable="true" data-url="{% url 'crm:order_status' order.pk %}">
+              <div class="kcard__top">
+                <span class="kcard__time">{{ order.start|time:"H:i" }}–{{ order.end|time:"H:i" }}</span>
+                {% if order.start|date:"Y-m-d" == today|date:"Y-m-d" %}<span class="kcard__day is-today">Сегодня</span>{% else %}<span class="kcard__day">Завтра</span>{% endif %}
+              </div>
+              <div class="kcard__client">{{ order.client.name }}</div>
+              {% if order.car %}<div class="kcard__car" title="{{ order.car }}">{{ order.car }}</div>{% endif %}
+              <div class="kcard__services" title="{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+              {% if order.master %}
+                <div class="kcard__master"><span class="dot" style="--dot: {{ order.master.color }}"></span>{{ order.master.get_full_name|default:order.master.username }}</div>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kanban.js' %}"></script>{% endblock %}

@@ -1,9 +1,23 @@
 import datetime
+import re
 
-from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
-from .models import Order, OrderItem, StatusLog
+from .models import Order, OrderItem, StatusLog, StudioSettings
+from .telegram import notify_ready
+
+
+def normalize_phone(phone):
+    phone = (phone or "").strip()
+    digits = re.sub(r"\D", "", phone)
+    if len(digits) == 10 and digits.startswith("0"):
+        digits = "996" + digits[1:]
+    if len(digits) == 9:
+        digits = "996" + digits
+    if len(digits) == 12 and digits.startswith("996"):
+        return f"+996 {digits[3:6]} {digits[6:9]} {digits[9:]}"
+    return phone
 
 
 def compute_end(start, services):
@@ -11,60 +25,38 @@ def compute_end(start, services):
     return start + datetime.timedelta(minutes=minutes or 60)
 
 
-def find_conflicts(start, end, box=None, master=None, exclude=None):
-    probe = Order(
-        pk=getattr(exclude, "pk", exclude),
-        start=start,
-        end=end,
-        box=box,
-        master=master,
-    )
-    return probe.schedule_conflicts()
-
-
-def is_slot_free(start, end, box=None, master=None, exclude=None):
-    return not find_conflicts(start, end, box=box, master=master, exclude=exclude)
-
-
 @transaction.atomic
-def create_order(*, client, services, start, user=None, **fields):
+def create_order(*, client, services, start, **fields):
     services = list(services)
-    if not services:
-        raise ValidationError({"services": "Выберите хотя бы одну услугу."})
-    order = Order(client=client, start=start, end=compute_end(start, services), **fields)
-    order.full_clean(exclude=["services"])
-    order.save()
-    OrderItem.objects.bulk_create(OrderItem(order=order, service=s, price=s.price) for s in services)
+    order = Order.objects.create(client=client, start=start, end=compute_end(start, services), **fields)
+    for s in services:
+        OrderItem.objects.create(order=order, service=s, price=s.price)
     return order
 
 
-@transaction.atomic
-def set_services(order, services):
-    services = list(services)
-    if not services:
-        raise ValidationError({"services": "Выберите хотя бы одну услугу."})
-    order.items.all().delete()
-    OrderItem.objects.bulk_create(OrderItem(order=order, service=s, price=s.price) for s in services)
-    return recalc_end(order)
-
-
-@transaction.atomic
-def recalc_end(order):
-    services = [item.service for item in order.items.select_related("service")]
-    order.end = compute_end(order.start, services)
-    order.save(update_fields=["end"])
-    return order
-
-
-@transaction.atomic
 def change_status(order, new_status, user=None):
-    if new_status not in Order.Status.values:
-        raise ValidationError(f"Неизвестный статус: {new_status}")
-    order = Order.objects.select_for_update().get(pk=order.pk)
     old_status = order.status
-    if old_status == new_status:
-        return order, None
+    if new_status not in Order.Status.values or old_status == new_status:
+        return None
     order.status = new_status
     order.save(update_fields=["status"])
-    log = StatusLog.objects.create(order=order, old_status=old_status, new_status=new_status, user=user)
-    return order, log
+    StatusLog.objects.create(order=order, old_status=old_status, new_status=new_status, user=user)
+    if new_status == Order.Status.READY:
+        notify_ready(order)
+    return order
+
+
+def day_slots(day, duration):
+    studio = StudioSettings.load()
+    tz = timezone.get_current_timezone()
+    start = timezone.make_aware(datetime.datetime.combine(day, studio.open_time), tz)
+    close_at = timezone.make_aware(datetime.datetime.combine(day, studio.close_time), tz)
+    busy = list(Order.objects.active().filter(start__date=day).values_list("start", "end"))
+    now = timezone.now()
+    slots = []
+    while start + duration <= close_at:
+        end = start + duration
+        free = start > now and all(not (s < end and e > start) for s, e in busy)
+        slots.append({"start": start, "free": free})
+        start += datetime.timedelta(minutes=30)
+    return slots

@@ -1,0 +1,77 @@
+{% extends "crm/base_crm.html" %}
+{% load humanize %}
+{% block content %}
+  <div class="page-head">
+    <h1 class="h1">{{ page_title }}</h1>
+    {% if user.is_admin %}<a class="btn btn--accent" href="{% url 'crm:order_create' %}">+ Новый заказ</a>{% endif %}
+  </div>
+
+  <form class="filters" method="get">
+    <input class="input" type="search" name="q" value="{{ f.q }}" placeholder="Клиент: имя или телефон">
+    <select class="input" name="status">
+      <option value="">Все статусы</option>
+      {% for value, label in statuses %}<option value="{{ value }}"{% if value == f.status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    {% if user.is_admin %}
+      <select class="input" name="master">
+        <option value="">Все мастера</option>
+        {% for m in masters %}<option value="{{ m.pk }}"{% if m.pk|stringformat:"s" == f.master %} selected{% endif %}>{{ m.get_full_name|default:m.username }}</option>{% endfor %}
+      </select>
+    {% endif %}
+    <select class="input" name="source">
+      <option value="">Все источники</option>
+      {% for value, label in sources %}<option value="{{ value }}"{% if value == f.source %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <input class="input input--date" type="date" name="date" value="{{ f.date }}">
+    <button class="btn btn--accent" type="submit">Найти</button>
+    {% if has_filters %}<a class="btn btn--ghost" href="{% url 'crm:orders' %}">Сбросить</a>{% endif %}
+  </form>
+
+  <div class="card table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Дата</th>
+          <th>Клиент</th>
+          <th>Автомобиль</th>
+          <th>Услуги</th>
+          <th>Мастер</th>
+          <th>Статус</th>
+          <th class="num">Сумма</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td><a class="link" href="{% url 'crm:order_detail' order.pk %}">{{ order.pk }}</a></td>
+            <td class="nowrap"><a href="{% url 'crm:order_detail' order.pk %}">{{ order.start|date:"d.m.Y" }} <span class="muted">{{ order.start|time:"H:i" }}–{{ order.end|time:"H:i" }}</span></a></td>
+            <td>
+              {% if user.is_admin %}<a class="link" href="{% url 'crm:client_detail' order.client_id %}">{{ order.client.name }}</a>{% else %}{{ order.client.name }}{% endif %}
+              <div class="muted nowrap">{{ order.client.phone }}</div>
+            </td>
+            <td>{{ order.car|default:"—" }}</td>
+            <td>{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td>{% if order.master %}{{ order.master.get_full_name|default:order.master.username }}{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td><span class="status" style="--status: {{ order.status_color }}">{{ order.get_status_display }}</span></td>
+            <td class="num nowrap">{{ order.total_sum|default:0|intcomma }} сом</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="empty muted">Заказы не найдены</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+    <div class="pagination">
+      {% if page_obj.has_previous %}
+        <a class="btn btn--ghost" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">← Назад</a>
+      {% endif %}
+      <span class="muted">Страница {{ page_obj.number }} из {{ paginator.num_pages }} · всего {{ paginator.count }}</span>
+      {% if page_obj.has_next %}
+        <a class="btn btn--ghost" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">Вперёд →</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}
