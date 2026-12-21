@@ -9,7 +9,6 @@ from django.views import View
 
 from crm.models import Car, Client, Order, Service, StudioSettings
 from crm.services import create_order, day_slots
-from crm.telegram import notify_new_site_order
 
 from .forms import BOOKING_DAYS, BookingForm
 
@@ -61,7 +60,6 @@ class IndexView(View):
                 car=car,
                 source=Order.Source.SITE,
             )
-        notify_new_site_order(order)
         return order
 
     def find_car(self, client, text):

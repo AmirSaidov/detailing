@@ -5,7 +5,6 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import Order, OrderItem, StatusLog, StudioSettings
-from .telegram import notify_ready
 
 
 def normalize_phone(phone):
@@ -41,8 +40,6 @@ def change_status(order, new_status, user=None):
     order.status = new_status
     order.save(update_fields=["status"])
     StatusLog.objects.create(order=order, old_status=old_status, new_status=new_status, user=user)
-    if new_status == Order.Status.READY:
-        notify_ready(order)
     return order
 
 

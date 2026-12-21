@@ -200,7 +200,6 @@ class StudioSettings(models.Model):
     close_time = models.TimeField("закрытие", default=datetime.time(20, 0))
     address = models.CharField("адрес", max_length=255, blank=True)
     phone = models.CharField("телефон", max_length=30, blank=True)
-    telegram_chat_id = models.CharField("Telegram chat id", max_length=50, blank=True)
 
     class Meta:
         verbose_name = "настройки студии"

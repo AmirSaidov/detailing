@@ -7,7 +7,6 @@
   <form class="card form" method="post">
     {% csrf_token %}
     {% include "crm/partials/form_fields.html" %}
-    <p class="muted small">Уведомления о заявках с сайта и готовых заказах уходят в этот чат. Токен бота задаётся в <code>config/settings.py</code> (TELEGRAM_BOT_TOKEN). Без токена сообщения пишутся в консоль сервера.</p>
     <div class="form__actions">
       <button class="btn btn--accent" type="submit">Сохранить</button>
     </div>

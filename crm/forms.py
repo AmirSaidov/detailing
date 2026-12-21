@@ -161,7 +161,7 @@ class StaffForm(StyledModelForm):
 class StudioSettingsForm(StyledModelForm):
     class Meta:
         model = StudioSettings
-        fields = ["open_time", "close_time", "address", "phone", "telegram_chat_id"]
+        fields = ["open_time", "close_time", "address", "phone"]
         widgets = {
             "open_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
             "close_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
