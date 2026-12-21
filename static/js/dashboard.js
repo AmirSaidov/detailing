@@ -72,7 +72,7 @@
     type: "bar",
     data: {
       labels: data.masters.labels,
-      datasets: [{ data: data.masters.values, backgroundColor: data.masters.colors, borderRadius: 6 }],
+      datasets: [{ data: data.masters.values, backgroundColor: accent, borderRadius: 6 }],
     },
     options: {
       maintainAspectRatio: false,

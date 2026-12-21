@@ -44,7 +44,7 @@
           <div class="user__name">{{ user.get_full_name|default:user.username }}</div>
           <div class="user__role">{{ user.get_role_display }}</div>
         </div>
-        <div class="avatar" style="--avatar: {{ user.color }}">{{ user.initials }}</div>
+        <div class="avatar">{{ user.initials }}</div>
         <form action="{% url 'accounts:logout' %}" method="post">
           {% csrf_token %}
           <button class="icon-btn" type="submit" title="Выйти" aria-label="Выйти">

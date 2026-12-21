@@ -17,7 +17,7 @@ class StyledModelForm(forms.ModelForm):
 class ClientForm(StyledModelForm):
     class Meta:
         model = Client
-        fields = ["name", "phone", "email", "source", "note"]
+        fields = ["name", "phone", "source", "note"]
         widgets = {
             "phone": forms.TextInput(attrs={"placeholder": "+996 555 123 456"}),
             "note": forms.Textarea(attrs={"rows": 4}),
@@ -33,7 +33,7 @@ class ClientForm(StyledModelForm):
 class CarForm(StyledModelForm):
     class Meta:
         model = Car
-        fields = ["brand", "model", "plate", "color", "year"]
+        fields = ["brand", "model", "plate"]
         widgets = {
             "brand": forms.TextInput(attrs={"placeholder": "Toyota"}),
             "model": forms.TextInput(attrs={"placeholder": "Camry"}),
@@ -118,7 +118,7 @@ class OrderCommentForm(forms.ModelForm):
 class ServiceForm(StyledModelForm):
     class Meta:
         model = Service
-        fields = ["title", "description", "price", "duration_minutes", "order", "is_active"]
+        fields = ["title", "description", "price", "duration_minutes", "is_active"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -130,13 +130,11 @@ class StaffForm(StyledModelForm):
 
     class Meta:
         model = User
-        fields = ["username", "first_name", "last_name", "phone", "role", "color", "is_active"]
-        widgets = {"color": forms.TextInput(attrs={"type": "color"})}
+        fields = ["username", "first_name", "last_name", "role", "is_active"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["is_active"].widget.attrs["class"] = "checkbox"
-        self.fields["color"].widget.attrs["class"] = "input input--color"
         if self.instance.pk:
             self.fields["password"].help_text = "Оставьте пустым, чтобы не менять."
         else:
@@ -152,7 +150,6 @@ class StaffForm(StyledModelForm):
         user = super().save(commit=False)
         if self.cleaned_data["password"]:
             user.set_password(self.cleaned_data["password"])
-        user.is_staff = user.role == User.Role.ADMIN
         if commit:
             user.save()
         return user

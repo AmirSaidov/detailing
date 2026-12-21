@@ -13,7 +13,7 @@
     {% for u in staff %}
       <a class="card staff reveal{% if not u.is_active %} is-off{% endif %}" href="{% url 'crm:staff_update' u.pk %}">
         <div class="staff__head">
-          <div class="avatar" style="--avatar: {{ u.color }}">{{ u.initials }}</div>
+          <div class="avatar">{{ u.initials }}</div>
           <div>
             <div class="staff__name">{{ u.get_full_name|default:u.username }}</div>
             <div class="muted">{{ u.get_role_display }} · {{ u.username }}{% if not u.is_active %} · отключён{% endif %}</div>
@@ -24,7 +24,6 @@
           <div><div class="muted">Выдано</div><b>{{ u.month_done }}</b></div>
           <div><div class="muted">Выручка</div><b>{{ u.month_revenue|intcomma }} сом</b></div>
         </div>
-        {% if u.phone %}<div class="muted">{{ u.phone }}</div>{% endif %}
       </a>
     {% endfor %}
   </div>

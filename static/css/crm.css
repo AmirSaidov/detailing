@@ -454,7 +454,6 @@
 
 .field--check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .checkbox { width: 18px; height: 18px; accent-color: var(--accent); }
-.input--color { padding: 4px; height: 48px; width: 96px; cursor: pointer; }
 .form input[type=time] { color-scheme: dark; }
 .small { font-size: 13px; }
 code { padding: 1px 6px; border-radius: 6px; background: var(--card-2); font-size: 12px; }

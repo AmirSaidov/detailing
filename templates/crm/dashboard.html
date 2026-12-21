@@ -59,7 +59,7 @@
             <td>{{ order.client.name }}<div class="muted nowrap">{{ order.client.phone }}</div></td>
             <td>{{ order.car|default:"—" }}</td>
             <td>{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
-            <td>{% if order.master %}<span class="dot" style="--dot: {{ order.master.color }}"></span>{{ order.master.get_full_name|default:order.master.username }}{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td>{% if order.master %}{{ order.master.get_full_name|default:order.master.username }}{% else %}<span class="muted">—</span>{% endif %}</td>
             <td><span class="status" style="--status: {{ order.status_color }}">{{ order.get_status_display }}</span></td>
           </tr>
         {% empty %}

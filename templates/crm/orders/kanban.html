@@ -28,7 +28,7 @@
               {% if order.car %}<div class="kcard__car" title="{{ order.car }}">{{ order.car }}</div>{% endif %}
               <div class="kcard__services" title="{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
               {% if order.master %}
-                <div class="kcard__master"><span class="dot" style="--dot: {{ order.master.color }}"></span>{{ order.master.get_full_name|default:order.master.username }}</div>
+                <div class="kcard__master">{{ order.master.get_full_name|default:order.master.username }}</div>
               {% endif %}
             </a>
           {% endfor %}

@@ -116,7 +116,7 @@ class StaffCreateView(AdminRequiredMixin, CreateView):
     extra_context = {"page_title": "Новый сотрудник"}
 
     def get_initial(self):
-        return {"role": User.Role.MASTER, "color": "#81D8D0", "is_active": True}
+        return {"role": User.Role.MASTER, "is_active": True}
 
     def form_valid(self, form):
         messages.success(self.request, f"Сотрудник {form.instance.username} добавлен.")

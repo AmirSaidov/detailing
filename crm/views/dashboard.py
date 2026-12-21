@@ -96,7 +96,7 @@ class DashboardView(AdminRequiredMixin, TemplateView):
         for m in masters:
             orders = Order.objects.active().filter(master=m, start__gte=m0, start__lt=t1)
             hours = sum((o.end - o.start).total_seconds() for o in orders) / 3600
-            load.append({"name": m.get_full_name() or m.username, "hours": round(hours, 1), "color": m.color})
+            load.append({"name": m.get_full_name() or m.username, "hours": round(hours, 1)})
 
         ctx["charts"] = {
             "revenue": {
@@ -114,7 +114,6 @@ class DashboardView(AdminRequiredMixin, TemplateView):
             "masters": {
                 "labels": [m["name"] for m in load],
                 "values": [m["hours"] for m in load],
-                "colors": [m["color"] for m in load],
             },
         }
 

@@ -14,7 +14,6 @@ class Client(models.Model):
 
     name = models.CharField("имя", max_length=100)
     phone = models.CharField("телефон", max_length=20, unique=True)
-    email = models.EmailField("email", blank=True)
     source = models.CharField("источник", max_length=20, choices=Source.choices, default=Source.PHONE)
     note = models.TextField("заметка", blank=True)
     created_at = models.DateTimeField("создан", auto_now_add=True)
@@ -33,8 +32,6 @@ class Car(models.Model):
     brand = models.CharField("марка", max_length=50)
     model = models.CharField("модель", max_length=50)
     plate = models.CharField("госномер", max_length=15, blank=True)
-    color = models.CharField("цвет", max_length=30, blank=True)
-    year = models.PositiveSmallIntegerField("год", null=True, blank=True)
 
     class Meta:
         verbose_name = "автомобиль"

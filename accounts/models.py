@@ -8,8 +8,6 @@ class User(AbstractUser):
         MASTER = "master", "Мастер"
 
     role = models.CharField("роль", max_length=10, choices=Role.choices, default=Role.MASTER)
-    phone = models.CharField("телефон", max_length=20, blank=True)
-    color = models.CharField("цвет в расписании", max_length=7, default="#81D8D0")
 
     class Meta(AbstractUser.Meta):
         verbose_name = "сотрудник"
@@ -18,6 +16,7 @@ class User(AbstractUser):
     def save(self, *args, **kwargs):
         if self.is_superuser:
             self.role = self.Role.ADMIN
+        self.is_staff = self.role == self.Role.ADMIN
         super().save(*args, **kwargs)
 
     @property

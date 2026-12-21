@@ -23,7 +23,6 @@
       <h2 class="h2">Контакты</h2>
       <dl class="info">
         <dt>Телефон</dt><dd>{{ client.phone }}</dd>
-        <dt>Email</dt><dd>{{ client.email|default:"—" }}</dd>
         <dt>Источник</dt><dd>{{ client.get_source_display }}</dd>
         <dt>Клиент с</dt><dd>{{ client.created_at|date:"d.m.Y" }}</dd>
       </dl>
@@ -38,8 +37,8 @@
       </div>
       {% for car in cars %}
         <div class="car">
-          <div><b>{{ car.brand }} {{ car.model }}</b>{% if car.year %} <span class="muted">{{ car.year }}</span>{% endif %}</div>
-          <div class="muted">{{ car.plate|default:"без номера" }}{% if car.color %} · {{ car.color }}{% endif %}</div>
+          <div><b>{{ car.brand }} {{ car.model }}</b></div>
+          <div class="muted">{{ car.plate|default:"без номера" }}</div>
         </div>
       {% empty %}
         <p class="muted">Автомобилей нет</p>
@@ -68,7 +67,7 @@
             <td class="nowrap">{{ order.start|date:"d.m.Y H:i" }}</td>
             <td>{{ order.car|default:"—" }}</td>
             <td>{% for item in order.items.all %}{{ item.service.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
-            <td>{{ order.master.get_full_name|default:order.master.username|default:"—" }}</td>
+            <td>{% if order.master %}{{ order.master.get_full_name|default:order.master.username }}{% else %}—{% endif %}</td>
             <td><span class="status" style="--status: {{ order.status_color }}">{{ order.get_status_display }}</span></td>
             <td class="num nowrap">{{ order.total_sum|default:0|intcomma }} сом</td>
           </tr>
