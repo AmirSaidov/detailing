@@ -30,6 +30,11 @@ def create_order(*, client, services, start, **fields):
     order = Order.objects.create(client=client, start=start, end=compute_end(start, services), **fields)
     for s in services:
         OrderItem.objects.create(order=order, service=s, price=s.price)
+
+    if not order.master_id:
+        from .bot.notify import notify_masters_new_order
+
+        transaction.on_commit(lambda: notify_masters_new_order(order))
     return order
 
 
@@ -40,6 +45,12 @@ def change_status(order, new_status, user=None):
     order.status = new_status
     order.save(update_fields=["status"])
     StatusLog.objects.create(order=order, old_status=old_status, new_status=new_status, user=user)
+
+    already_sent = StatusLog.objects.filter(order=order, new_status=new_status).count() > 1
+    if not already_sent:
+        from .bot.notify import notify_client_status
+
+        transaction.on_commit(lambda: notify_client_status(order))
     return order
 
 

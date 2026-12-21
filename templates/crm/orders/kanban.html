@@ -4,9 +4,9 @@
   <div class="page-head">
     <div>
       <h1 class="h1">Канбан</h1>
-      <div class="muted">Сегодня {{ today|date:"d.m" }} и завтра {{ tomorrow|date:"d.m" }} · перетащите карточку, чтобы сменить статус</div>
+      <div class="muted">{% if request.user.is_admin %}Сегодня {{ today|date:"d.m" }} и завтра {{ tomorrow|date:"d.m" }}{% else %}Ваши заказы{% endif %} · перетащите карточку, чтобы сменить статус{% if not request.user.is_admin %} — клиенту из Telegram уйдёт уведомление{% endif %}</div>
     </div>
-    <a class="btn btn--accent" href="{% url 'crm:order_create' %}">+ Новый заказ</a>
+    {% if request.user.is_admin %}<a class="btn btn--accent" href="{% url 'crm:order_create' %}">+ Новый заказ</a>{% endif %}
   </div>
 
   <div class="kanban" data-kanban>
@@ -22,7 +22,7 @@
             <a class="kcard" href="{% url 'crm:order_detail' order.pk %}" draggable="true" data-url="{% url 'crm:order_status' order.pk %}">
               <div class="kcard__top">
                 <span class="kcard__time">{{ order.start|time:"H:i" }}–{{ order.end|time:"H:i" }}</span>
-                {% if order.start|date:"Y-m-d" == today|date:"Y-m-d" %}<span class="kcard__day is-today">Сегодня</span>{% else %}<span class="kcard__day">Завтра</span>{% endif %}
+                {% if order.start|date:"Y-m-d" == today|date:"Y-m-d" %}<span class="kcard__day is-today">Сегодня</span>{% elif order.start|date:"Y-m-d" == tomorrow|date:"Y-m-d" %}<span class="kcard__day">Завтра</span>{% else %}<span class="kcard__day">{{ order.start|date:"d.m" }}</span>{% endif %}
               </div>
               <div class="kcard__client">{{ order.client.name }}</div>
               {% if order.car %}<div class="kcard__car" title="{{ order.car }}">{{ order.car }}</div>{% endif %}

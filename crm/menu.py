@@ -16,7 +16,7 @@ class MenuItem:
 MENU = [
     MenuItem("crm:dashboard", "Дашборд", "dashboard", (ADMIN,)),
     MenuItem("crm:orders", "Заказы", "orders", (ADMIN, MASTER), master_title="Мои заказы"),
-    MenuItem("crm:kanban", "Канбан", "kanban", (ADMIN,)),
+    MenuItem("crm:kanban", "Канбан", "kanban", (ADMIN, MASTER)),
     MenuItem("crm:clients", "Клиенты", "clients", (ADMIN,)),
     MenuItem("crm:services", "Услуги", "services", (ADMIN,)),
     MenuItem("crm:staff", "Сотрудники", "staff", (ADMIN,)),

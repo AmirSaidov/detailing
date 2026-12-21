@@ -192,15 +192,23 @@ class OrderCommentView(StaffRequiredMixin, View):
         return redirect("crm:order_detail", pk=pk)
 
 
-class KanbanView(AdminRequiredMixin, TemplateView):
+class KanbanView(StaffRequiredMixin, TemplateView):
     template_name = "crm/orders/kanban.html"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         today = timezone.localdate()
         tomorrow = today + datetime.timedelta(days=1)
+        qs = visible_orders(self.request.user)
+        if self.request.user.is_admin:
+            qs = qs.filter(start__date__in=[today, tomorrow])
+        else:
+            qs = qs.filter(
+                Q(start__date__in=[today, tomorrow])
+                | ~Q(status__in=[Order.Status.DONE, Order.Status.CANCELLED])
+            )
         orders = list(
-            Order.objects.filter(start__date__in=[today, tomorrow])
+            qs
             .select_related("client", "car", "master")
             .prefetch_related("items__service")
             .order_by("start")

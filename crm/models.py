@@ -11,10 +11,12 @@ class Client(models.Model):
         PHONE = "phone", "Звонок"
         WALK_IN = "walk_in", "Пришёл сам"
         INSTAGRAM = "instagram", "Instagram"
+        TELEGRAM = "telegram", "Telegram"
 
     name = models.CharField("имя", max_length=100)
     phone = models.CharField("телефон", max_length=20, unique=True)
     source = models.CharField("источник", max_length=20, choices=Source.choices, default=Source.PHONE)
+    telegram_id = models.BigIntegerField("Telegram ID", null=True, blank=True, unique=True)
     note = models.TextField("заметка", blank=True)
     created_at = models.DateTimeField("создан", auto_now_add=True)
 
@@ -92,6 +94,7 @@ class Order(models.Model):
     class Source(models.TextChoices):
         CRM = "crm", "CRM"
         SITE = "site", "Сайт"
+        TELEGRAM = "telegram", "Telegram"
 
     client = models.ForeignKey(Client, related_name="orders", on_delete=models.PROTECT, verbose_name="клиент")
     car = models.ForeignKey(Car, null=True, blank=True, on_delete=models.SET_NULL, verbose_name="автомобиль")

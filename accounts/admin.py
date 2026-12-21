@@ -13,7 +13,7 @@ class UserAdmin(BaseUserAdmin):
     list_filter = ("role", "is_active")
     fieldsets = (
         (None, {"fields": ("username", "password")}),
-        ("Сотрудник", {"fields": ("first_name", "last_name", "role", "is_active")}),
+        ("Сотрудник", {"fields": ("first_name", "last_name", "role", "telegram_id", "is_active")}),
     )
     add_fieldsets = (
         (None, {"fields": ("username", "password1", "password2")}),

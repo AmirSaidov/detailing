@@ -8,6 +8,7 @@ class User(AbstractUser):
         MASTER = "master", "Мастер"
 
     role = models.CharField("роль", max_length=10, choices=Role.choices, default=Role.MASTER)
+    telegram_id = models.BigIntegerField("Telegram ID", null=True, blank=True, unique=True)
 
     class Meta(AbstractUser.Meta):
         verbose_name = "сотрудник"
